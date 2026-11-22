@@ -44,6 +44,6 @@ func _on_trap1(body: Node2D) -> void:
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN)
 	tween.tween_property(
-		$Trap1, "position", $Trap1.position + Vector2(0,200), 0.15,
+		$Trap1, "position", $Trap1.position + Vector2(0,200), 0.35,
 	)
 	pass # Replace with function body.
