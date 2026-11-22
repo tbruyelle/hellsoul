@@ -7,7 +7,6 @@ extends Node2D
 var _changing_level := false
 
 @onready var _exit: Area2D = get_node_or_null("Door/NextLevel") as Area2D
-@onready var _trap_sfx: AudioStreamPlayer = get_node_or_null("TrapSFX") as AudioStreamPlayer
 
 func _ready() -> void:
 	if _exit == null:
@@ -34,16 +33,30 @@ func _load_next_level() -> void:
 
 var _trap1 := false
 
+
 func _on_trap1(body: Node2D) -> void:
 	if _trap1 or not body.is_in_group("player"):
 		return
 	_trap1 = true
-	if _trap_sfx:
-		_trap_sfx.play()
+	Audio.play_trap()
 	var tween = create_tween()
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN)
 	tween.tween_property(
 		$Trap1, "position", $Trap1.position + Vector2(0,200), 0.35,
 	)
-	pass # Replace with function body.
+
+var _trap2 := false
+
+
+func _on_trap2(body: Node2D) -> void:
+	if _trap2 or not body.is_in_group("player"):
+		return
+	_trap2 = true
+	Audio.play_trap()
+	var tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN)
+	tween.tween_property(
+		$Trap2, "position", $Trap2.position + Vector2(0,150), 0.35,
+	)

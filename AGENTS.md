@@ -31,25 +31,30 @@ godot --path . --headless --quit   # import/parse check, no window
 
 ```
 project.godot                 project config (no custom input actions yet)
+audio_manager.gd              "Audio" autoload: shared SFX player pool
 level_1.tscn                  main scene: TileMapLayer geometry + Player instance
-level_2.tscn                  second level (copy of level 1 for now)
+level_2.tscn                  second level with falling-wall trap
+level_3.tscn                  third level (early)
+level_temnplate.tscn          level template (note the spelling)
 level.gd                      level root script: loads the next scene at the exit
 player.tscn / player.gd       playable character (CharacterBody2D, group "player")
 door.tscn                     reusable exit door (sprite + NextLevel Area2D trigger)
 assets/                       imported art, fonts, etc.
   Dungeon Platformer Tileset .../tileset.png   level tiles (16x16)
   JumpPack_CharacterSpriteSheet.png            32x32 character sheet
+  sounds/                                       WAV sound effects
 *.zip                         original asset packs (reference only)
 hellsoul/                     STALE default project copy — not used; ignore it
 ```
 
-There is no test suite, addon, autoload, or scene manager yet.
+There is no test suite, addon, or scene manager yet. `Audio` is an autoload
+(`audio_manager.gd`).
 
 ## Current gameplay
 
 `player.gd` is the stock Godot template with values adjusted:
 
-- `SPEED = 300.0`, `JUMP_VELOCITY = -400.0`, default gravity via `get_gravity()`.
+- `SPEED = 200.0`, `JUMP_VELOCITY = -300.0`, default gravity via `get_gravity()`.
 - Uses built-in `ui_left`, `ui_right`, and `ui_accept` actions (defined in `project.godot`
   by default, not a custom input map). Add a proper input map if you add controls.
 - `player.gd` drives the `idle`, `run`, and `jump` animations from `is_on_floor()` and
@@ -58,7 +63,10 @@ There is no test suite, addon, autoload, or scene manager yet.
   `FOOTSTEP_INTERVAL` (0.3 s) with slight pitch variation, and stops it when not running.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
 - Falling below the visible viewport (`DEATH_MARGIN` past the bottom) calls `die()`, which
-  hides the player and reloads the current level.
+  hides the player, waits `DEATH_DELAY` (2 s), then reloads the current level.
+- `_is_crushed()` is the global crush gate: it probes 1 px in all four directions with
+  `test_move()` and calls `die()` when blocked both above and below, or both left and right.
+  Traps do not need their own kill area.
 
 `level_1.tscn` uses scaled `TileMapLayer`s (`scale = 3`), with collision polygons on the
 tileset, and places the player at `(92, 361)`. It instances `door.tscn` as `Door`, whose
@@ -69,8 +77,13 @@ triggers, and the scene change is deferred so it does not run inside a physics c
 `next_level` to an empty string to make a level's exit inert.
 
 `level_1` also has a one-shot trap: the `trigger` `Area2D` calls `_on_trap1()` for the player,
-which plays `TrapSFX` (`assets/sounds/scrap1.wav`) and tweens the `Trap1` `TileMapLayer` down
-200 px in 0.15 s to open a hole.
+which calls `Audio.play_trap()` (`assets/sounds/scrap1.wav`) and tweens the `Trap1`
+`TileMapLayer` down 200 px in 0.15 s to open a hole.
+
+`level_2` has a falling-wall trap: `Area2D` triggers `_on_trap2()`, which drops `Trap2` by
+100 px. `Trap2` is solid (its tileset has a physics layer and collision polygons), so it can
+wedge the player; the player's global `_is_crushed()` gate calls `die()` when it is squeezed
+between the trap and the floor or a wall. No trap-specific kill area is needed.
 
 `level_2.tscn` currently has no door instance, so it has no exit yet; `level.gd` logs a warning
 and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy of level 1.
@@ -99,6 +112,8 @@ and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy o
 - `Levil_devil.zip` and `chars.zip` are source packs; don't commit extracted duplicates into
   `assets/` unnecessarily, and don't remove them without asking.
 - Keep attribution/license text alongside assets.
+- Shared non-positional sound effects play through the `Audio` autoload; levels do not need
+  their own `AudioStreamPlayer`.
 
 ## Known gaps (good first tasks)
 
@@ -106,7 +121,7 @@ and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy o
    use a death animation in `die()`.
 2. Add door open/close feedback (animation or signal) and tune the trigger shape when the
    door art changes.
-3. Add a death effect/animation and a manual restart action on top of the fall-death reload.
+3. Add a death effect/animation and a manual restart action on top of the delayed death reload.
 4. Add a custom input map (left/right/jump/restart) for quick retries.
 5. Build the first actual trap mechanic and a third level, then point `level_2.tscn`'s
    `next_level` at it.

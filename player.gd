@@ -7,6 +7,13 @@ const JUMP_VELOCITY = -300.0
 ## How far below the visible screen the player may fall before dying.
 const DEATH_MARGIN := 32.0
 
+## Distance used to probe for solid surfaces when checking whether the player
+## is wedged between two physics objects.
+const CRUSH_PROBE := 1.0
+
+## Seconds between dying and reloading the level.
+const DEATH_DELAY := 1.0
+
 ## Seconds between footstep sounds while running.
 const FOOTSTEP_INTERVAL := 0.3
 
@@ -38,7 +45,7 @@ func _physics_process(delta: float) -> void:
 	_update_animation(direction)
 	_update_footsteps(delta)
 
-	if _is_below_screen():
+	if _is_crushed() or _is_below_screen():
 		die()
 
 
@@ -74,6 +81,17 @@ func _update_footsteps(delta: float) -> void:
 
 
 
+func _is_crushed() -> bool:
+	var up := test_move(global_transform, Vector2(0.0, -CRUSH_PROBE))
+	var down := test_move(global_transform, Vector2(0.0, CRUSH_PROBE))
+	if up and down:
+		return true
+
+	var left := test_move(global_transform, Vector2(-CRUSH_PROBE, 0.0))
+	var right := test_move(global_transform, Vector2(CRUSH_PROBE, 0.0))
+	return left and right
+
+
 func _is_below_screen() -> bool:
 	var viewport := get_viewport()
 	var screen_bottom := viewport.get_canvas_transform().affine_inverse() * Vector2(0, viewport.get_visible_rect().size.y)
@@ -88,4 +106,6 @@ func die() -> void:
 	velocity = Vector2.ZERO
 	set_physics_process(false)
 	hide()
+
+	await get_tree().create_timer(DEATH_DELAY).timeout
 	get_tree().reload_current_scene.call_deferred()

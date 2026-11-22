@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://bi57i05ffinrl" path="res://player.tscn" id="2_hbghi"]
 [ext_resource type="Script" uid="uid://bkdj1ev1a67fd" path="res://level.gd" id="3_level"]
 [ext_resource type="PackedScene" uid="uid://nopekcvudr7m" path="res://door.tscn" id="4_ihfcg"]
-[ext_resource type="AudioStream" uid="uid://drhlms4vdftef" path="res://assets/sounds/scrap1.wav" id="5_scrap"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rka8t"]
 texture = ExtResource("1_3hls8")
@@ -140,8 +139,5 @@ position = Vector2(915, 409)
 
 [node name="Player" parent="." unique_id=337336921 instance=ExtResource("2_hbghi")]
 position = Vector2(103, 361)
-
-[node name="TrapSFX" type="AudioStreamPlayer" parent="." unique_id=1651363777]
-stream = ExtResource("5_scrap")
 
 [connection signal="body_entered" from="trigger" to="." method="_on_trap1"]

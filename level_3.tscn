@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://dk07hps4jb8ec" path="res://assets/Dungeon Platformer Tileset [16x16][FREE] - RottingPixels/tileset.png" id="2_1jdk1"]
 [ext_resource type="PackedScene" uid="uid://bi57i05ffinrl" path="res://player.tscn" id="3_6p2dc"]
 [ext_resource type="PackedScene" uid="uid://nopekcvudr7m" path="res://door.tscn" id="4_fmu3g"]
-[ext_resource type="AudioStream" uid="uid://drhlms4vdftef" path="res://assets/sounds/scrap1.wav" id="5_1jdk1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rka8t"]
 texture = ExtResource("2_1jdk1")
@@ -125,6 +124,3 @@ position = Vector2(911, 456)
 
 [node name="Player" parent="." unique_id=337336921 instance=ExtResource("3_6p2dc")]
 position = Vector2(103, 361)
-
-[node name="TrapSFX" type="AudioStreamPlayer" parent="." unique_id=1651363777]
-stream = ExtResource("5_1jdk1")
