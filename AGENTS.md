@@ -63,7 +63,8 @@ There is no test suite, addon, or scene manager yet. `Audio` is an autoload
   `FOOTSTEP_INTERVAL` (0.3 s) with slight pitch variation, and stops it when not running.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
 - Falling below the visible viewport (`DEATH_MARGIN` past the bottom) calls `die()`, which
-  hides the player, waits `DEATH_DELAY` (2 s), then reloads the current level.
+  hides the player, disables its collision shape, waits `DEATH_DELAY` (2 s), then reloads the
+  current level.
 - `_is_crushed()` is the global crush gate: it probes 1 px in all four directions with
   `test_move()` and calls `die()` when blocked both above and below, or both left and right.
   Traps do not need their own kill area.
@@ -80,10 +81,13 @@ triggers, and the scene change is deferred so it does not run inside a physics c
 which calls `Audio.play_trap()` (`assets/sounds/scrap1.wav`) and tweens the `Trap1`
 `TileMapLayer` down 200 px in 0.15 s to open a hole.
 
-`level_2` has a falling-wall trap: `Area2D` triggers `_on_trap2()`, which drops `Trap2` by
-100 px. `Trap2` is solid (its tileset has a physics layer and collision polygons), so it can
-wedge the player; the player's global `_is_crushed()` gate calls `die()` when it is squeezed
-between the trap and the floor or a wall. No trap-specific kill area is needed.
+`level_2` has a falling-wall trap: `Area2D` triggers `_on_trap2()`, which unfreezes the
+`Trap2` `RigidBody2D`. The body starts frozen at rest, then gravity drops it until it lands on
+the floor (it is solid, with a `CollisionShape2D` sized to its tile block). The visual
+`TileMapLayer` is a child with `collision_enabled = false`, so only the body collides. `Trap2`
+has `can_sleep = false`; combined with the player disabling its collider on death, the trap
+keeps falling to the floor even if it was resting on the player. The player's global
+`_is_crushed()` gate calls `die()` if it is squeezed between the trap and the floor or a wall.
 
 `level_2.tscn` currently has no door instance, so it has no exit yet; `level.gd` logs a warning
 and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy of level 1.

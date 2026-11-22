@@ -48,15 +48,11 @@ func _on_trap1(body: Node2D) -> void:
 
 var _trap2 := false
 
-
 func _on_trap2(body: Node2D) -> void:
 	if _trap2 or not body.is_in_group("player"):
 		return
 	_trap2 = true
 	Audio.play_trap()
-	var tween = create_tween()
-	tween.set_trans(Tween.TRANS_SINE)
-	tween.set_ease(Tween.EASE_IN)
-	tween.tween_property(
-		$Trap2, "position", $Trap2.position + Vector2(0,150), 0.35,
-	)
+	var trap := $Trap2 as RigidBody2D
+	trap.set_deferred("sleeping", false)
+	trap.set_deferred("freeze", false)

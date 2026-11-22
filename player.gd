@@ -106,6 +106,7 @@ func die() -> void:
 	velocity = Vector2.ZERO
 	set_physics_process(false)
 	hide()
+	$CollisionShape2D.set_deferred("disabled", true)
 
 	await get_tree().create_timer(DEATH_DELAY).timeout
 	get_tree().reload_current_scene.call_deferred()
