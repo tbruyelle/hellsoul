@@ -54,6 +54,8 @@ There is no test suite, addon, autoload, or scene manager yet.
   by default, not a custom input map). Add a proper input map if you add controls.
 - `player.gd` drives the `idle`, `run`, and `jump` animations from `is_on_floor()` and
   horizontal movement, and flips the sprite to face the movement direction.
+- While moving on the floor it plays `Footsteps` (`assets/sounds/footsteps.wav`) every
+  `FOOTSTEP_INTERVAL` (0.3 s) with slight pitch variation, and stops it when not running.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
 - Falling below the visible viewport (`DEATH_MARGIN` past the bottom) calls `die()`, which
   hides the player and reloads the current level.

@@ -7,9 +7,14 @@ const JUMP_VELOCITY = -300.0
 ## How far below the visible screen the player may fall before dying.
 const DEATH_MARGIN := 32.0
 
+## Seconds between footstep sounds while running.
+const FOOTSTEP_INTERVAL := 0.3
+
 var _is_dead := false
+var _footstep_timer := FOOTSTEP_INTERVAL
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _footsteps: AudioStreamPlayer = $Footsteps
 
 
 func _physics_process(delta: float) -> void:
@@ -31,6 +36,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_animation(direction)
+	_update_footsteps(delta)
 
 	if _is_below_screen():
 		die()
@@ -48,6 +54,23 @@ func _update_animation(direction: float) -> void:
 
 	if _sprite.animation != animation:
 		_sprite.play(animation)
+
+
+func _update_footsteps(delta: float) -> void:
+	var is_running := is_on_floor() and absf(velocity.x) > 10.0
+	if not is_running:
+		_footstep_timer = FOOTSTEP_INTERVAL
+		if _footsteps.playing:
+			_footsteps.stop()
+		return
+
+	_footstep_timer += delta
+	if _footstep_timer < FOOTSTEP_INTERVAL:
+		return
+
+	_footstep_timer = 0.0
+	_footsteps.pitch_scale = randf_range(0.95, 1.05)
+	_footsteps.play()
 
 
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://b7k6wdjgugk2l" path="res://assets/JumpPack_CharacterSpriteSheet.png" id="1_4flbx"]
 [ext_resource type="Script" uid="uid://b17jhuhhqr347" path="res://player.gd" id="1_onrkg"]
+[ext_resource type="AudioStream" uid="uid://flfb4fnabhmf" path="res://assets/sounds/footsteps.wav" id="2_foot"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hqtel"]
 atlas = ExtResource("1_4flbx")
@@ -120,3 +121,6 @@ frame_progress = 0.08203115
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=757906435]
 position = Vector2(-0.5, 0.5)
 shape = SubResource("RectangleShape2D_geyc4")
+
+[node name="Footsteps" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_foot")
