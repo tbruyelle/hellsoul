@@ -32,7 +32,9 @@ godot --path . --headless --quit   # import/parse check, no window
 ```
 project.godot                 project config (no custom input actions yet)
 level_1.tscn                  main scene: TileMapLayer geometry + Player instance
-player.tscn / player.gd       playable character (CharacterBody2D)
+level_2.tscn                  second level (copy of level 1 for now)
+level.gd                      level root script: loads the next scene at the exit
+player.tscn / player.gd       playable character (CharacterBody2D, group "player")
 door.tscn                     placeholder exit door (Node2D + empty Sprite2D)
 assets/                       imported art, fonts, etc.
   Dungeon Platformer Tileset .../tileset.png   level tiles (16x16)
@@ -55,11 +57,17 @@ There is no test suite, addon, autoload, or scene manager yet.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
 
 `level_1.tscn` uses scaled `TileMapLayer`s (`scale = 3`), with collision polygons on the
-tileset, and places the player at `(92, 361)`. `TileMapLayer2` contains a single door-ish
-tile plus a `NextLevel` node that is currently a **CollisionShape2D** (it has no script and
-detects nothing on its own).
+tileset, and places the player at `(92, 361)`. The `Door` layer contains a `NextLevel`
+`Area2D`; `level.gd` (attached to the level root) listens for `body_entered` on it and calls
+`change_scene_to_file()` with the exported `next_level` path, which `level_1` sets to
+`res://level_2.tscn`. A `_changing_level` flag guards against double triggers. Set
+`next_level` to an empty string to make a level's exit inert.
+
+`level_2.tscn` uses the same setup but leaves `next_level` empty, so its exit is currently
+inert. It is otherwise a copy of level 1.
 
 `door.tscn` is an unfinished placeholder: an empty `ImageTexture` and no collision or logic.
+The tile-based door is used in the levels instead.
 
 ## Conventions
 
@@ -89,11 +97,12 @@ detects nothing on its own).
 ## Known gaps (good first tasks)
 
 1. Wire `idle`/`run`/jump/death animations in `player.gd`.
-2. Turn `door.tscn` into a real exit (`Area2D`, sprite, signal) and replace the `NextLevel`
-   placeholder with it.
-3. Add a level/scene transition mechanism and a death/respawn flow.
-4. Add a custom input map (left/right/jump/restart) and a restart action for quick retries.
-5. Build the first actual trap mechanic and a second level.
+2. Replace the unfinished `door.tscn` placeholder with the exit setup used in levels
+   (`Area2D` + sprite + `level.gd` wiring).
+3. Add a death/respawn flow and a restart action.
+4. Add a custom input map (left/right/jump/restart) for quick retries.
+5. Build the first actual trap mechanic and a third level, then point `level_2.tscn`'s
+   `next_level` at it.
 
 ## Gotchas
 
@@ -103,4 +112,5 @@ detects nothing on its own).
   changing tilemaps rather than by hand.
 - Scenes use `format=4`/`format=3` and `unique_id` fields from Godot 4.7. Avoid rewriting
   scene headers manually; let the editor save them.
-- The project is not a git repository (no `.git`), despite having `.gitignore`/`.gitattributes`.
+- Committing Godot-generated `.import` files and `*.gd.uid` files is correct; do not commit
+  the `.godot/` cache.
