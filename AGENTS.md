@@ -52,8 +52,8 @@ There is no test suite, addon, autoload, or scene manager yet.
 - `SPEED = 300.0`, `JUMP_VELOCITY = -400.0`, default gravity via `get_gravity()`.
 - Uses built-in `ui_left`, `ui_right`, and `ui_accept` actions (defined in `project.godot`
   by default, not a custom input map). Add a proper input map if you add controls.
-- The `AnimatedSprite2D` has `idle` and `run` animations, but **no script drives them** —
-  animation is currently static at `idle`.
+- `player.gd` drives the `idle`, `run`, and `jump` animations from `is_on_floor()` and
+  horizontal movement, and flips the sprite to face the movement direction.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
 - Falling below the visible viewport (`DEATH_MARGIN` past the bottom) calls `die()`, which
   hides the player and reloads the current level.
@@ -96,7 +96,8 @@ and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy o
 
 ## Known gaps (good first tasks)
 
-1. Wire `idle`/`run`/jump/death animations in `player.gd`.
+1. Set up and wire the remaining sheet animations (`roll`, `hurt`, `death`, `inactive`), and
+   use a death animation in `die()`.
 2. Add door open/close feedback (animation or signal) and tune the trigger shape when the
    door art changes.
 3. Add a death effect/animation and a manual restart action on top of the fall-death reload.

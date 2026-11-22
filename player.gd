@@ -9,6 +9,8 @@ const DEATH_MARGIN := 32.0
 
 var _is_dead := false
 
+@onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
+
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
@@ -28,9 +30,25 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	_update_animation(direction)
 
 	if _is_below_screen():
 		die()
+
+
+func _update_animation(direction: float) -> void:
+	if not is_zero_approx(direction):
+		_sprite.flip_h = direction < 0.0
+
+	var animation: StringName = &"idle"
+	if not is_on_floor():
+		animation = &"jump"
+	elif not is_zero_approx(direction) or not is_zero_approx(velocity.x):
+		animation = &"run"
+
+	if _sprite.animation != animation:
+		_sprite.play(animation)
+
 
 
 func _is_below_screen() -> bool:
