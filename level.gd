@@ -31,3 +31,7 @@ func _load_next_level() -> void:
 	if error != OK:
 		push_error("Could not load next level '%s' (error %d)." % [next_level, error])
 		_changing_level = false
+
+func _on_trap1(body: Node2D) -> void:
+	print_debug("trap1")
+	pass # Replace with function body.
