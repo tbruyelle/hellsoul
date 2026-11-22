@@ -35,7 +35,7 @@ level_1.tscn                  main scene: TileMapLayer geometry + Player instanc
 level_2.tscn                  second level (copy of level 1 for now)
 level.gd                      level root script: loads the next scene at the exit
 player.tscn / player.gd       playable character (CharacterBody2D, group "player")
-door.tscn                     placeholder exit door (Node2D + empty Sprite2D)
+door.tscn                     reusable exit door (sprite + NextLevel Area2D trigger)
 assets/                       imported art, fonts, etc.
   Dungeon Platformer Tileset .../tileset.png   level tiles (16x16)
   JumpPack_CharacterSpriteSheet.png            32x32 character sheet
@@ -57,17 +57,15 @@ There is no test suite, addon, autoload, or scene manager yet.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
 
 `level_1.tscn` uses scaled `TileMapLayer`s (`scale = 3`), with collision polygons on the
-tileset, and places the player at `(92, 361)`. The `Door` layer contains a `NextLevel`
-`Area2D`; `level.gd` (attached to the level root) listens for `body_entered` on it and calls
-`change_scene_to_file()` with the exported `next_level` path, which `level_1` sets to
-`res://level_2.tscn`. A `_changing_level` flag guards against double triggers. Set
+tileset, and places the player at `(92, 361)`. It instances `door.tscn` as `Door`, whose
+`NextLevel` `Area2D` is the exit trigger; `level.gd` (attached to the level root) listens for
+`body_entered` on it and calls `change_scene_to_file()` with the exported `next_level` path,
+which `level_1` sets to `res://level_2.tscn`. A `_changing_level` flag guards against double
+triggers, and the scene change is deferred so it does not run inside a physics callback. Set
 `next_level` to an empty string to make a level's exit inert.
 
-`level_2.tscn` uses the same setup but leaves `next_level` empty, so its exit is currently
-inert. It is otherwise a copy of level 1.
-
-`door.tscn` is an unfinished placeholder: an empty `ImageTexture` and no collision or logic.
-The tile-based door is used in the levels instead.
+`level_2.tscn` currently has no door instance, so it has no exit yet; `level.gd` logs a warning
+and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy of level 1.
 
 ## Conventions
 
@@ -97,8 +95,8 @@ The tile-based door is used in the levels instead.
 ## Known gaps (good first tasks)
 
 1. Wire `idle`/`run`/jump/death animations in `player.gd`.
-2. Replace the unfinished `door.tscn` placeholder with the exit setup used in levels
-   (`Area2D` + sprite + `level.gd` wiring).
+2. Add door open/close feedback (animation or signal) and tune the trigger shape when the
+   door art changes.
 3. Add a death/respawn flow and a restart action.
 4. Add a custom input map (left/right/jump/restart) for quick retries.
 5. Build the first actual trap mechanic and a third level, then point `level_2.tscn`'s

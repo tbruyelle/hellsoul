@@ -1,8 +1,20 @@
 [gd_scene format=3 uid="uid://nopekcvudr7m"]
 
-[sub_resource type="ImageTexture" id="ImageTexture_geyc4"]
+[ext_resource type="Texture2D" uid="uid://bkqpsvnmk2xsq" path="res://assets/door.png" id="1_ba8gm"]
 
-[node name="Node2D" type="Node2D" unique_id=511778690]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v6xrn"]
+size = Vector2(95, 161)
+
+[node name="Door" type="Node2D" unique_id=511778690]
+scale = Vector2(0.25, 0.25)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2038879492]
-texture = SubResource("ImageTexture_geyc4")
+texture = ExtResource("1_ba8gm")
+
+[node name="NextLevel" type="Area2D" parent="." unique_id=1058174155]
+position = Vector2(28.033339, 18.550001)
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NextLevel" unique_id=544795965]
+position = Vector2(-27.533339, -10.050001)
+shape = SubResource("RectangleShape2D_v6xrn")
