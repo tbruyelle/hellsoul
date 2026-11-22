@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://nopekcvudr7m"]
+
+[sub_resource type="ImageTexture" id="ImageTexture_geyc4"]
+
+[node name="Node2D" type="Node2D" unique_id=511778690]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2038879492]
+texture = SubResource("ImageTexture_geyc4")
