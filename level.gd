@@ -8,7 +8,6 @@ var _changing_level := false
 
 @onready var _exit: Area2D = get_node_or_null("Door/NextLevel") as Area2D
 
-
 func _ready() -> void:
 	if _exit == null:
 		push_warning("No Door/NextLevel Area2D found; this level has no exit.")
@@ -32,6 +31,16 @@ func _load_next_level() -> void:
 		push_error("Could not load next level '%s' (error %d)." % [next_level, error])
 		_changing_level = false
 
+var _trap1 := false
+
 func _on_trap1(body: Node2D) -> void:
-	print_debug("trap1")
+	if _trap1:
+		return
+	_trap1 = true
+	var tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN)
+	tween.tween_property(
+		$Trap1, "position", $Trap1.position + Vector2(0,200), 0.15,
+	)
 	pass # Replace with function body.
