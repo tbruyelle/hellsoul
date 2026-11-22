@@ -4,6 +4,11 @@ extends CharacterBody2D
 const SPEED = 300.0
 const JUMP_VELOCITY = -400.0
 
+## How far below the visible screen the player may fall before dying.
+const DEATH_MARGIN := 32.0
+
+var _is_dead := false
+
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
@@ -23,3 +28,23 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+
+	if _is_below_screen():
+		die()
+
+
+func _is_below_screen() -> bool:
+	var viewport := get_viewport()
+	var screen_bottom := viewport.get_canvas_transform().affine_inverse() * Vector2(0, viewport.get_visible_rect().size.y)
+	return global_position.y > screen_bottom.y + DEATH_MARGIN
+
+
+func die() -> void:
+	if _is_dead:
+		return
+
+	_is_dead = true
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	hide()
+	get_tree().reload_current_scene.call_deferred()

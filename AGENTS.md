@@ -55,6 +55,8 @@ There is no test suite, addon, autoload, or scene manager yet.
 - The `AnimatedSprite2D` has `idle` and `run` animations, but **no script drives them** —
   animation is currently static at `idle`.
 - Collision shape is a 21×31 rectangle on a 32×32 sprite.
+- Falling below the visible viewport (`DEATH_MARGIN` past the bottom) calls `die()`, which
+  hides the player and reloads the current level.
 
 `level_1.tscn` uses scaled `TileMapLayer`s (`scale = 3`), with collision polygons on the
 tileset, and places the player at `(92, 361)`. It instances `door.tscn` as `Door`, whose
@@ -97,7 +99,7 @@ and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy o
 1. Wire `idle`/`run`/jump/death animations in `player.gd`.
 2. Add door open/close feedback (animation or signal) and tune the trigger shape when the
    door art changes.
-3. Add a death/respawn flow and a restart action.
+3. Add a death effect/animation and a manual restart action on top of the fall-death reload.
 4. Add a custom input map (left/right/jump/restart) for quick retries.
 5. Build the first actual trap mechanic and a third level, then point `level_2.tscn`'s
    `next_level` at it.
