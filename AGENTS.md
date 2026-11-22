@@ -66,6 +66,10 @@ which `level_1` sets to `res://level_2.tscn`. A `_changing_level` flag guards ag
 triggers, and the scene change is deferred so it does not run inside a physics callback. Set
 `next_level` to an empty string to make a level's exit inert.
 
+`level_1` also has a one-shot trap: the `trigger` `Area2D` calls `_on_trap1()` for the player,
+which plays `TrapSFX` (`assets/sounds/scrap1.wav`) and tweens the `Trap1` `TileMapLayer` down
+200 px in 0.15 s to open a hole.
+
 `level_2.tscn` currently has no door instance, so it has no exit yet; `level.gd` logs a warning
 and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy of level 1.
 
@@ -115,3 +119,5 @@ and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy o
   scene headers manually; let the editor save them.
 - Committing Godot-generated `.import` files and `*.gd.uid` files is correct; do not commit
   the `.godot/` cache.
+- Godot 4.7.2 has no FLAC importer. Import audio as `.wav`, `.ogg`, or `.mp3`;
+  `assets/sounds/scrap1.flac` is the source for the imported `scrap1.wav`.

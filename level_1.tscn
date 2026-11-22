@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bi57i05ffinrl" path="res://player.tscn" id="2_hbghi"]
 [ext_resource type="Script" uid="uid://bkdj1ev1a67fd" path="res://level.gd" id="3_level"]
 [ext_resource type="PackedScene" uid="uid://nopekcvudr7m" path="res://door.tscn" id="4_ihfcg"]
+[ext_resource type="AudioStream" uid="uid://drhlms4vdftef" path="res://assets/sounds/scrap1.wav" id="5_scrap"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hbghi"]
 texture = ExtResource("1_3hls8")
@@ -131,7 +132,7 @@ shape = SubResource("RectangleShape2D_geyc4")
 
 [node name="Trap1" type="TileMapLayer" parent="." unique_id=1781344839]
 scale = Vector2(3, 3)
-tile_map_data = PackedByteArray("AAAOAAoAAAAAAAgAAAAOAAsAAAAAAAgAAAAOAAwAAAAAAAgAAAAPAAoAAAAAAAgAAAAPAAsAAAAAAAgAAAAPAAwAAAAAAAgAAAAPAA0AAAAAAAgAAAA=")
+tile_map_data = PackedByteArray("AAAOAAoAAAAAAAgAAAAOAAsAAAAAAAgAAAAOAAwAAAAAAAgAAAAPAAoAAAAAAAgAAAAPAAsAAAAAAAgAAAAPAAwAAAAAAAgAAAA=")
 tile_set = SubResource("TileSet_4flbx")
 
 [node name="Door" parent="." unique_id=511778690 instance=ExtResource("4_ihfcg")]
@@ -139,5 +140,8 @@ position = Vector2(839, 461)
 
 [node name="Player" parent="." unique_id=337336921 instance=ExtResource("2_hbghi")]
 position = Vector2(117, 361)
+
+[node name="TrapSFX" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_scrap")
 
 [connection signal="body_entered" from="trigger" to="." method="_on_trap1"]
