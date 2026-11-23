@@ -12,7 +12,7 @@ const DEATH_MARGIN := 32.0
 const CRUSH_PROBE := 1.0
 
 ## Seconds between dying and reloading the level.
-const DEATH_DELAY := 1.0
+const DEATH_DELAY := 0.5
 
 ## Seconds between footstep sounds while running.
 const FOOTSTEP_INTERVAL := 0.3

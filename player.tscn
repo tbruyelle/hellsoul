@@ -122,5 +122,5 @@ frame_progress = 0.08203115
 position = Vector2(-0.5, 0.5)
 shape = SubResource("RectangleShape2D_geyc4")
 
-[node name="Footsteps" type="AudioStreamPlayer" parent="."]
+[node name="Footsteps" type="AudioStreamPlayer" parent="." unique_id=770946516]
 stream = ExtResource("2_foot")
