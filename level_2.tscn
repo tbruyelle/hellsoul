@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://dtrnfifjdoo0d"]
 
+[ext_resource type="Script" uid="uid://dm8l0sr6ejx3x" path="res://level_2.gd" id="1_1y8me"]
 [ext_resource type="Texture2D" uid="uid://dk07hps4jb8ec" path="res://assets/Dungeon Platformer Tileset [16x16][FREE] - RottingPixels/tileset.png" id="1_nmjpi"]
 [ext_resource type="PackedScene" uid="uid://bi57i05ffinrl" path="res://player.tscn" id="2_xdadj"]
-[ext_resource type="Script" uid="uid://bkdj1ev1a67fd" path="res://level.gd" id="3_level"]
 [ext_resource type="PackedScene" uid="uid://nopekcvudr7m" path="res://door.tscn" id="4_1y8me"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xdadj"]
@@ -283,7 +283,7 @@ size = Vector2(48, 144)
 size = Vector2(38, 35.75)
 
 [node name="level2" type="Node2D" unique_id=213490272]
-script = ExtResource("3_level")
+script = ExtResource("1_1y8me")
 next_level = "uid://dklsdg576ctbq"
 
 [node name="Background2" type="TileMapLayer" parent="." unique_id=493335020]
