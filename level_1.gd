@@ -1,4 +1,4 @@
-extends Level
+extends Node2D
 
 var _trap1 := false
 

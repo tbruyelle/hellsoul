@@ -284,7 +284,6 @@ size = Vector2(38, 35.75)
 
 [node name="level2" type="Node2D" unique_id=213490272]
 script = ExtResource("1_1y8me")
-next_level = "uid://dklsdg576ctbq"
 
 [node name="Background2" type="TileMapLayer" parent="." unique_id=493335020]
 scale = Vector2(3, 3)
@@ -326,5 +325,6 @@ position = Vector2(79, 425)
 
 [node name="Door" parent="." unique_id=511778690 instance=ExtResource("4_1y8me")]
 position = Vector2(97, 121)
+next_level = "uid://dklsdg576ctbq"
 
 [connection signal="body_entered" from="Trap2/Area2D" to="." method="_on_trap2"]

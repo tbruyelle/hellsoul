@@ -36,9 +36,10 @@ level_1.tscn                  main scene: TileMapLayer geometry + Player instanc
 level_2.tscn                  second level with falling-wall trap
 level_3.tscn                  third level (early)
 level_temnplate.tscn          level template (note the spelling)
-level.gd                      level root script: loads the next scene at the exit
+level.gd                      `Level` base class for level roots (shared level logic)
+level_1.gd / level_2.gd       per-level scripts: trap handlers, `extends Level`
 player.tscn / player.gd       playable character (CharacterBody2D, group "player")
-door.tscn                     reusable exit door (sprite + NextLevel Area2D trigger)
+door.tscn / door.gd           reusable exit door (sprite + NextLevel trigger + scene change)
 assets/                       imported art, fonts, etc.
   Dungeon Platformer Tileset .../tileset.png   level tiles (16x16)
   JumpPack_CharacterSpriteSheet.png            32x32 character sheet
@@ -70,12 +71,14 @@ There is no test suite, addon, or scene manager yet. `Audio` is an autoload
   Traps do not need their own kill area.
 
 `level_1.tscn` uses scaled `TileMapLayer`s (`scale = 3`), with collision polygons on the
-tileset, and places the player at `(92, 361)`. It instances `door.tscn` as `Door`, whose
-`NextLevel` `Area2D` is the exit trigger; `level.gd` (attached to the level root) listens for
-`body_entered` on it and calls `change_scene_to_file()` with the exported `next_level` path,
-which `level_1` sets to `res://level_2.tscn`. A `_changing_level` flag guards against double
-triggers, and the scene change is deferred so it does not run inside a physics callback. Set
-`next_level` to an empty string to make a level's exit inert.
+tileset, and places the player at `(92, 361)`. Level roots have no exit logic: level 1 and 2
+attach `level_1.gd` / `level_2.gd`, which `extend Level` (`level.gd`, currently an empty base
+for shared level-wide behaviour). Exits live in `door.tscn`: the `Door` instance's `NextLevel`
+`Area2D` triggers `door.gd`, which loads its exported `next_level` path with
+`change_scene_to_file()`. `level_1` points its door at `level_2.tscn` (by UID). A
+`_changing_level` flag guards against double triggers, and the scene change is deferred so it
+does not run inside a physics callback. Set the door's `next_level` to an empty string to make
+that exit inert.
 
 `level_1` also has a one-shot trap: the `trigger` `Area2D` calls `_on_trap1()` for the player,
 which calls `Audio.play_trap()` (`assets/sounds/scrap1.wav`) and tweens the `Trap1`
@@ -89,8 +92,10 @@ has `can_sleep = false`; combined with the player disabling its collider on deat
 keeps falling to the floor even if it was resting on the player. The player's global
 `_is_crushed()` gate calls `die()` if it is squeezed between the trap and the floor or a wall.
 
-`level_2.tscn` currently has no door instance, so it has no exit yet; `level.gd` logs a warning
-and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy of level 1.
+`level_2.tscn` instances `door.tscn` near the top-left (`position = (97, 121)`) with its
+`next_level` set to `level_3.tscn`; it is otherwise a copy of level 1. `level_3.tscn` and
+`level_temnplate.tscn` still attach the bare `level.gd` base, and their doors also point at
+`res://level_2.tscn` (placeholders).
 
 ## Conventions
 
@@ -127,8 +132,8 @@ and disables the exit when `Door/NextLevel` is missing. It is otherwise a copy o
    door art changes.
 3. Add a death effect/animation and a manual restart action on top of the delayed death reload.
 4. Add a custom input map (left/right/jump/restart) for quick retries.
-5. Build the first actual trap mechanic and a third level, then point `level_2.tscn`'s
-   `next_level` at it.
+5. Build the first actual trap mechanic and a third level, then point `level_2`'s door
+   `next_level` at it (it currently points at the early `level_3.tscn`).
 
 ## Gotchas
 

@@ -110,7 +110,6 @@ size = Vector2(39, 180)
 
 [node name="level1" type="Node2D" unique_id=213490272]
 script = ExtResource("1_ihfcg")
-next_level = "uid://dtrnfifjdoo0d"
 
 [node name="Background2" type="TileMapLayer" parent="." unique_id=1417508523]
 scale = Vector2(3, 3)
@@ -137,6 +136,7 @@ shape = SubResource("RectangleShape2D_geyc4")
 
 [node name="Door" parent="." unique_id=511778690 instance=ExtResource("4_ihfcg")]
 position = Vector2(915, 409)
+next_level = "uid://dtrnfifjdoo0d"
 
 [node name="Player" parent="." unique_id=337336921 instance=ExtResource("2_hbghi")]
 position = Vector2(103, 361)
