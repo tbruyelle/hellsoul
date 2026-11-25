@@ -13,18 +13,55 @@ const CRUSH_PROBE := 1.0
 
 ## Seconds between dying and reloading the level. Long enough to watch the
 ## death effect play out.
-const DEATH_DELAY := 1.2
+const DEATH_DELAY := 1
 
 const DEATH_EFFECT := preload("res://death_effect.tscn")
 
 ## Seconds between footstep sounds while running.
 const FOOTSTEP_INTERVAL := 0.3
 
+## Intro drop on level entry: the player pops in above the screen and drifts
+## down to its starting position, rests a moment, then controls unlock.
+const INTRO_DROP_HEIGHT := 80.0
+const INTRO_DROP_TIME := 0.6
+
+## Seconds the player rests in place after the drop before controls unlock.
+const INTRO_PAUSE := 0.20
+
 var _is_dead := false
+var _initial_position := Vector2.ZERO
 var _footstep_timer := FOOTSTEP_INTERVAL
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _footsteps: AudioStreamPlayer = $Footsteps
+
+
+func _ready() -> void:
+	_initial_position = global_position
+	_play_intro()
+
+
+func _play_intro() -> void:
+	# Freeze the player while the intro plays: no gravity, no input, and the
+	# collider off so mid-air overlap can not fire traps or the exit door.
+	set_physics_process(false)
+	$CollisionShape2D.set_deferred("disabled", true)
+	_sprite.play(&"pop")
+
+	var viewport := get_viewport()
+	var screen_top: float = (viewport.get_canvas_transform().affine_inverse() * Vector2.ZERO).y
+	var start := Vector2(_initial_position.x, minf(_initial_position.y, screen_top - INTRO_DROP_HEIGHT))
+	global_position = start
+
+	var tween := create_tween()
+	tween.tween_property(self, "global_position", _initial_position, INTRO_DROP_TIME)
+	await tween.finished
+
+	await get_tree().create_timer(INTRO_PAUSE).timeout
+
+	_sprite.play(&"idle")
+	$CollisionShape2D.set_deferred("disabled", false)
+	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:
