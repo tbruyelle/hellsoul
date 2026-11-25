@@ -11,8 +11,11 @@ const DEATH_MARGIN := 32.0
 ## is wedged between two physics objects.
 const CRUSH_PROBE := 1.0
 
-## Seconds between dying and reloading the level.
-const DEATH_DELAY := 0.5
+## Seconds between dying and reloading the level. Long enough to watch the
+## death effect play out.
+const DEATH_DELAY := 1.2
+
+const DEATH_EFFECT := preload("res://death_effect.tscn")
 
 ## Seconds between footstep sounds while running.
 const FOOTSTEP_INTERVAL := 0.3
@@ -107,6 +110,21 @@ func die() -> void:
 	set_physics_process(false)
 	hide()
 	$CollisionShape2D.set_deferred("disabled", true)
+	_spawn_death_effect()
 
 	await get_tree().create_timer(DEATH_DELAY).timeout
 	get_tree().reload_current_scene.call_deferred()
+
+
+func _spawn_death_effect() -> void:
+	# Parent to the level root, not the player, so hiding the player does not
+	# hide the effect and the burst survives player node cleanup.
+	var effect: Node2D = DEATH_EFFECT.instantiate()
+	# Pit deaths happen below the viewport; clamp the burst so it stays visible.
+	var viewport := get_viewport()
+	var canvas_to_world := viewport.get_canvas_transform().affine_inverse()
+	var screen_bottom: float = (canvas_to_world * Vector2(0, viewport.get_visible_rect().size.y)).y
+	# The level root sits at the origin, so local == global here. Positioning
+	# before add_child keeps the transform valid from the very first frame.
+	effect.position = Vector2(global_position.x, minf(global_position.y, screen_bottom - DEATH_MARGIN))
+	get_parent().add_child(effect)

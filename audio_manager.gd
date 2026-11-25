@@ -5,6 +5,13 @@ extends Node
 
 const TRAP_SCRAPE := preload("res://assets/sounds/scrap1.wav")
 
+## Death cries, picked at random so repeated deaths don't sound identical.
+const DEATH_SOUNDS: Array[AudioStream] = [
+	preload("res://assets/sounds/death1.wav"),
+	preload("res://assets/sounds/death2.wav"),
+	preload("res://assets/sounds/death3.wav"),
+]
+
 const POOL_SIZE := 6
 
 var _players: Array[AudioStreamPlayer] = []
@@ -32,3 +39,6 @@ func play(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> vo
 
 func play_trap() -> void:
 	play(TRAP_SCRAPE, 0.0, randf_range(0.95, 1.05))
+
+func play_die():
+	play(DEATH_SOUNDS.pick_random(), 0.0, randf_range(0.95, 1.05))
