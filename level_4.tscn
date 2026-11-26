@@ -304,6 +304,7 @@ shape = SubResource("RectangleShape2D_fkltx")
 
 [node name="Door" parent="." unique_id=511778690 instance=ExtResource("2_48hld")]
 position = Vector2(911, 456)
+next_level = "uid://bcj3rshjmmagk"
 
 [node name="Player" parent="." unique_id=337336921 instance=ExtResource("3_l45re")]
 position = Vector2(103, 361)
