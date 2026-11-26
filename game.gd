@@ -8,21 +8,34 @@ const FONT_SIZE := 22
 const LABEL_SPACING := 48.0
 const TOP_MARGIN := 10.0
 
-## 11x9 pixel skull drawn in code ("o" = eye socket) for the death counter.
+## 22x20 pixel skull drawn in code, based on the reference art the user picked:
+## "k" = outline, "w" = bone, "g" = shading.
 const SKULL_PIXELS: Array[String] = [
-	"...#####...",
-	"..#######..",
-	".#########.",
-	".#########.",
-	".##oo#oo##.",
-	".##oo#oo##.",
-	".#########.",
-	"..#.###.#..",
-	"..#.#.#.#..",
+	"......kkkkkkkkkk......",
+	"....kkkkkkkkkkkkkk....",
+	"...kkgggggwwwwwwgkk...",
+	"..kkggggggwwwwwwgkk...",
+	".kkgggggggwwwwwwwgkk..",
+	".kggggggggwwwwwwwwgk..",
+	"kgggggggggwwwwwwwwwgk.",
+	"kgggggggggwwwwwwwwwgk.",
+	"kgggkkkkkwwwwkkkkkwwgk",
+	"kgggkkkkkwwwwkkkkkwwgk",
+	"kgggkkkkkwwwwkkkkkwwgk",
+	"kgggkkkkkwwwwkkkkkwwgk",
+	"kgggkkkkkwwwwkkkkkwwgk",
+	"kggwwwwwwwkkwwwwwwwwgk",
+	"kgwwwwwwwkkkkwwwwwwwgk",
+	".kgwwwwwwwwwwwwwwwwgk.",
+	"..kgwwwwwwwwwwwwwwgk..",
+	"...kkkkkwwwkkwwwkkk...",
+	".....kkkwwkkwwkkk.....",
+	".......kkkkkkk........",
 ]
-const SKULL_BONE_COLOR := Color(0.94, 0.91, 0.82)
-const SKULL_EYE_COLOR := Color(0.08, 0.05, 0.1)
-const SKULL_SCALE := 2.0
+const SKULL_OUTLINE_COLOR := Color(0.07, 0.07, 0.09)
+const SKULL_BONE_COLOR := Color(0.96, 0.96, 0.96)
+const SKULL_SHADE_COLOR := Color(0.72, 0.72, 0.72)
+const SKULL_SCALE := 1.0
 const DEATH_ICON_SPACING := 6.0
 
 var _level := 0
@@ -109,7 +122,7 @@ func _build_ui() -> void:
 	skull.texture = _make_skull_texture()
 	skull.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	skull.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	skull.custom_minimum_size = Vector2(11, 9) * SKULL_SCALE
+	skull.custom_minimum_size = Vector2(SKULL_PIXELS[0].length(), SKULL_PIXELS.size()) * SKULL_SCALE
 	skull.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	deaths.add_child(skull)
 
@@ -129,10 +142,12 @@ func _make_skull_texture() -> ImageTexture:
 		for x in SKULL_PIXELS[y].length():
 			var color := Color.TRANSPARENT
 			match SKULL_PIXELS[y][x]:
-				"#":
+				"k":
+					color = SKULL_OUTLINE_COLOR
+				"w":
 					color = SKULL_BONE_COLOR
-				"o":
-					color = SKULL_EYE_COLOR
+				"g":
+					color = SKULL_SHADE_COLOR
 			image.set_pixel(x, y, color)
 	return ImageTexture.create_from_image(image)
 
