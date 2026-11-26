@@ -147,6 +147,7 @@ func die() -> void:
 	set_physics_process(false)
 	hide()
 	$CollisionShape2D.set_deferred("disabled", true)
+	Game.add_death()
 	_spawn_death_effect()
 
 	await get_tree().create_timer(DEATH_DELAY).timeout
