@@ -16,15 +16,9 @@ func _on_trap1_body_entered(body: Node2D) -> void:
 
 var _trap2 := false
 
-## Multiplier applied to gravity while Trap2 falls. Higher = faster drop.
-const TRAP2_GRAVITY_SCALE := 3.5
-
 func _on_trap_2_trigger_body_entered(body: Node2D) -> void:
 	if _trap2  or not body.is_in_group("player"):
 		return
 	_trap2 = true
 	Audio.play_trap()
-	var trap := $Trap2 as RigidBody2D
-	trap.set_deferred("sleeping", false)
-	trap.set_deferred("gravity_scale", TRAP2_GRAVITY_SCALE)
-	trap.set_deferred("freeze", false)
+	$Trap2.set_deferred("freeze", false)
