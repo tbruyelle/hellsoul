@@ -67,5 +67,5 @@ func _on_spikes(body: Node2D) -> void:
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN)
 	tween.tween_property(
-		spikes, "position", spikes.position + Vector2(0,-8), 0.15,
+		spikes, "position", spikes.position + Vector2(0,-8), 0.1,
 	)
