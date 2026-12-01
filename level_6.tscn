@@ -363,7 +363,7 @@ sources/0 = SubResource("TileSetAtlasSource_yxwl1")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fkltx"]
 size = Vector2(47, 95)
 
-[node name="level2" type="Node2D" unique_id=213490272]
+[node name="level5" type="Node2D" unique_id=213490272]
 script = ExtResource("1_ugxsx")
 
 [node name="Background2" type="TileMapLayer" parent="." unique_id=493335020]
@@ -379,6 +379,7 @@ tile_set = SubResource("TileSet_4flbx")
 
 [node name="Door" parent="." unique_id=511778690 instance=ExtResource("4_ixf42")]
 position = Vector2(848, 504)
+next_level = "uid://basnh5hw4jas5"
 
 [node name="Player" parent="." unique_id=337336921 instance=ExtResource("3_mix47")]
 position = Vector2(32, 408)
