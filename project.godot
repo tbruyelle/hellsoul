@@ -25,7 +25,7 @@ Game="*res://game.gd"
 window/size/viewport_width=1000
 window/size/viewport_height=600
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
 
 [physics]
 
