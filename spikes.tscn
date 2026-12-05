@@ -69,8 +69,8 @@ texture = ExtResource("2_8fhau")
 [sub_resource type="TileSet" id="TileSet_4sukw"]
 sources/0 = SubResource("TileSetAtlasSource_44lcv")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_w3gdd"]
-size = Vector2(35, 22)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wp1sa"]
+size = Vector2(25, 20)
 
 [node name="Spikes" type="Node2D" unique_id=1785726204 groups=["pikes"]]
 script = ExtResource("1_nrdsm")
@@ -83,7 +83,7 @@ tile_set = SubResource("TileSet_4sukw")
 [node name="Area2D" type="Area2D" parent="." unique_id=696531157]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1390024922]
-position = Vector2(25.5, -11)
-shape = SubResource("RectangleShape2D_w3gdd")
+position = Vector2(26.5, -11)
+shape = SubResource("RectangleShape2D_wp1sa")
 
 [connection signal="body_entered" from="Area2D" to="." method="_on_body_entered"]

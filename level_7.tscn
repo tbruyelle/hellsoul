@@ -164,6 +164,7 @@ tile_set = SubResource("TileSet_4flbx")
 
 [node name="Door" parent="." unique_id=511778690 instance=ExtResource("3_w0fgk")]
 position = Vector2(911, 456)
+next_level = "uid://br0w315vml6vf"
 
 [node name="Spikes1" parent="." unique_id=1785726204 instance=ExtResource("4_0wqyy")]
 position = Vector2(240, 480)
