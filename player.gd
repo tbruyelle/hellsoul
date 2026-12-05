@@ -125,10 +125,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _zone_at(position: Vector2) -> int:
-	var width := get_viewport().get_visible_rect().size.x
-	if position.x < width / 3.0:
+	# Touch events arrive in content coordinates, which exclude the letterbox
+	# bars added by the "keep" stretch aspect. Map the touch back to real
+	# window pixels so the three zones span the whole screen, bars included.
+	var window := get_window()
+	var content: Vector2 = get_viewport().get_visible_rect().size
+	var stretch := minf(window.size.x / content.x, window.size.y / content.y)
+	var offset := (Vector2(window.size) - content * stretch) / 2.0
+	var window_x := position.x * stretch + offset.x
+
+	if window_x < window.size.x / 3.0:
 		return ZONE_LEFT
-	if position.x > width * 2.0 / 3.0:
+	if window_x > window.size.x * 2.0 / 3.0:
 		return ZONE_RIGHT
 	return ZONE_JUMP
 
