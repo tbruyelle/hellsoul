@@ -1,0 +1,41 @@
+# Deploy the exported Godot web build to GitHub Pages.
+#
+# The game is exported locally (Project → Export), and the output is committed
+# under `web/`. This workflow runs only when that folder changes, so ordinary
+# code commits do not re-deploy.
+name: Deploy web to GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "web/**"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload web build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
