@@ -69,6 +69,11 @@ There is no test suite, addon, or scene manager yet. `Audio` is an autoload
 - `_is_crushed()` is the global crush gate: it probes 1 px in all four directions with
   `test_move()` and calls `die()` when blocked both above and below, or both left and right.
   Traps do not need their own kill area.
+- Touch zones (mobile/web): the screen splits into thirds — touch left to run left, middle
+  to jump, right to run right. `player.gd` maps the zones onto the `ui_left` / `ui_accept` /
+  `ui_right` actions from `_unhandled_input`, so keyboard and touch work together. Mouse
+  clicks emulate touches (`input_devices/pointing/emulate_touch_from_mouse` in
+  `project.godot`), which also makes the zones testable on desktop.
 
 `level_1.tscn` uses scaled `TileMapLayer`s (`scale = 3`), with collision polygons on the
 tileset, and places the player at `(92, 361)`. Level roots have no exit logic: level 1 and 2

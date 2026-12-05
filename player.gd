@@ -28,9 +28,30 @@ const INTRO_DROP_TIME := 0.6
 ## Seconds the player rests in place after the drop before controls unlock.
 const INTRO_PAUSE := 0.20
 
+## Touch zones for mobile: the screen is split into three vertical bands.
+## Resting a finger in the left band runs left, the right band runs right and
+## the middle band jumps. The bands press the same ui_* actions as the
+## keyboard, so both control schemes work side by side.
+const ZONE_LEFT := 0
+const ZONE_JUMP := 1
+const ZONE_RIGHT := 2
+
+## Sentinel zone for touches that currently hold no action.
+const ZONE_NONE := -1
+
+## Input action held while a finger rests in each zone.
+const ZONE_ACTIONS := {
+	ZONE_LEFT: "ui_left",
+	ZONE_JUMP: "ui_accept",
+	ZONE_RIGHT: "ui_right",
+}
+
 var _is_dead := false
 var _initial_position := Vector2.ZERO
 var _footstep_timer := FOOTSTEP_INTERVAL
+
+## Touch index -> zone that finger currently holds.
+var _touch_zones: Dictionary[int, int] = {}
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _footsteps: AudioStreamPlayer = $Footsteps
@@ -87,6 +108,64 @@ func _physics_process(delta: float) -> void:
 
 	if _is_crushed() or _is_below_screen():
 		die()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch:
+		_handle_touch(touch.index, _zone_at(touch.position), touch.pressed)
+		return
+
+	var drag := event as InputEventScreenDrag
+	if drag:
+		# Sliding between the side zones switches direction. Jumping needs a
+		# fresh press in the middle zone so drags can not fire it by accident.
+		var zone := _zone_at(drag.position)
+		_handle_touch(drag.index, ZONE_NONE if zone == ZONE_JUMP else zone, true)
+
+
+func _zone_at(position: Vector2) -> int:
+	var width := get_viewport().get_visible_rect().size.x
+	if position.x < width / 3.0:
+		return ZONE_LEFT
+	if position.x > width * 2.0 / 3.0:
+		return ZONE_RIGHT
+	return ZONE_JUMP
+
+
+func _handle_touch(touch_index: int, zone: int, pressed: bool) -> void:
+	var previous: int = _touch_zones.get(touch_index, ZONE_NONE)
+	if pressed and zone == previous:
+		return
+
+	_release_touch(touch_index)
+	if not pressed or zone == ZONE_NONE:
+		return
+
+	_touch_zones[touch_index] = zone
+	var action: String = ZONE_ACTIONS[zone]
+	Input.action_press(action)
+
+
+func _release_touch(touch_index: int) -> void:
+	var previous: int = _touch_zones.get(touch_index, ZONE_NONE)
+	if previous == ZONE_NONE:
+		return
+
+	_touch_zones.erase(touch_index)
+	# Keep the action held while another finger still rests in the same zone.
+	if _touch_zones.values().has(previous):
+		return
+
+	var action: String = ZONE_ACTIONS[previous]
+	Input.action_release(action)
+
+
+func _exit_tree() -> void:
+	# Drop any virtual key still held by a finger when the level reloads or
+	# changes so the action does not stay stuck in the pressed state.
+	for touch_index in _touch_zones.keys():
+		_release_touch(touch_index)
 
 
 func _update_animation(direction: float) -> void:
