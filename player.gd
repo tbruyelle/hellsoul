@@ -28,10 +28,10 @@ const INTRO_DROP_TIME := 0.6
 ## Seconds the player rests in place after the drop before controls unlock.
 const INTRO_PAUSE := 0.20
 
-## Touch zones for mobile: the screen is split into three vertical bands.
-## Resting a finger in the left band runs left, the right band runs right and
-## the middle band jumps. The bands press the same ui_* actions as the
-## keyboard, so both control schemes work side by side.
+## Touch zones for mobile: the screen is split into three vertical bands,
+## 1/4 - 2/4 - 1/4. Resting a finger in the left band runs left, the right
+## band runs right and the middle band jumps. The bands press the same ui_*
+## actions as the keyboard, so both control schemes work side by side.
 const ZONE_LEFT := 0
 const ZONE_JUMP := 1
 const ZONE_RIGHT := 2
@@ -125,18 +125,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _zone_at(position: Vector2) -> int:
-	# Touch events arrive in content coordinates, which exclude the letterbox
-	# bars added by the "keep" stretch aspect. Map the touch back to real
-	# window pixels so the three zones span the whole screen, bars included.
-	var window := get_window()
-	var content: Vector2 = get_viewport().get_visible_rect().size
-	var stretch := minf(window.size.x / content.x, window.size.y / content.y)
-	var offset := (Vector2(window.size) - content * stretch) / 2.0
-	var window_x := position.x * stretch + offset.x
-
-	if window_x < window.size.x / 3.0:
+	var width := get_viewport().get_visible_rect().size.x
+	if position.x < width / 4.0:
 		return ZONE_LEFT
-	if window_x > window.size.x * 2.0 / 3.0:
+	if position.x > width * 3.0 / 4.0:
 		return ZONE_RIGHT
 	return ZONE_JUMP
 
